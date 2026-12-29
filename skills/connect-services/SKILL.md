@@ -1,6 +1,6 @@
 ---
 name: connect-services
-description: Read before writing code that calls another system, such as a third-party API, queue, webhook, background worker, scheduled job or data sync. Makes those calls survive slowness, duplicates and partial failure. Covers timeouts, retries, idempotency, paging through an API, OAuth token refresh, duplicate processing and data that disagrees between services. For billing webhooks and subscriptions use payments-and-access.
+description: Workers, webhooks, API calls. Open this first, even if the task looks routine, before writing, reviewing or answering questions about a background worker, message queue, webhook, scheduled job, data sync, or any code that calls a third-party API or another service. Makes those calls survive slowness, duplicates and partial failure. Covers timeouts, retries, idempotency, paging through an API, OAuth token refresh, duplicate processing and data that disagrees between services. For billing webhooks and subscriptions use payments-and-access.
 ---
 
 # Connect services

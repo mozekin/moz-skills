@@ -1,6 +1,6 @@
 ---
 name: accounts-and-input
-description: Read before writing or changing sign-up, sign-in, sessions, email confirmation, password reset, roles, admin features, auth middleware, forms, file uploads or imports, or AI features. Secures accounts and outside input against misuse (XSS, CSRF, SQL injection, SSRF, RBAC, prompt injection). For subscriptions and paid access use payments-and-access.
+description: Sign-in, forms and uploads. Open this first, even if the task looks routine, before writing, changing or reviewing sign-in, sign-up, middleware that guards pages or APIs, sessions, email confirmation, password reset, roles, admin features, forms, file uploads or imports, or AI features. Secures accounts and outside input against misuse (XSS, CSRF, SQL injection, SSRF, RBAC, prompt injection). For subscriptions and paid access use payments-and-access; for a security review or a vulnerability use secure-code.
 ---
 
 # Accounts and input
@@ -43,13 +43,13 @@ A button doesn't stop this one, because the victim presses it too.
 - **Check:** sign up as someone else, confirm from their inbox, without knowing the first password. Either you're refused, or that password stops working.
 
 ### Emailed links are temporary passwords
-Keep only a hash and let each work once. Sign-in and reset links last minutes; a confirmation link can last a day. After a password reset, sign out every session.
+Keep only a hash and let each work once, marking it used in the same statement that checks it. Sign-in and reset links last minutes; a confirmation link can last a day. After a password reset, sign out every session.
 
 ### Store passwords with a slow hash
-Use Argon2id, scrypt or bcrypt—never plain text or a fast hash like SHA-256. Never log or return the password or its hash.
+Use Argon2id or scrypt, never plain text or a fast hash like SHA-256. If you already have bcrypt, it can stay, but it ignores everything after 72 bytes, so cap the length. Never log or return the password or its hash.
 
 ### Slow down guessing without punishing the owner
-Count failures two ways: per account, and per source. As an account's count rises, add growing delays or a challenge wherever the guesses come from. Don't lock it outright, and keep password reset working. Give each source a looser cap, since a whole office can share one address.
+Count failures two ways: per account, and per source. As an account's count rises, add growing delays or a challenge wherever the guesses come from. Don't lock it outright, and keep password reset working. Give each source a looser cap, since a whole office can share one address. Take that address from your own proxy, because visitors can forge `X-Forwarded-For`.
 - **Breaks when:** you count only one of them. With a hard lock per account, a stranger can lock the owner out. Counting only per source, someone with many addresses gets unlimited guesses.
 - **Check:** send 20 wrong passwords for one account from 20 addresses. Guessing slows down, and the owner can still get in.
 
@@ -58,7 +58,7 @@ Count failures two ways: per account, and per source. As an account's count rise
 - **Check:** read the library's advisories, then its settings for `state`, PKCE and token storage.
 
 ### Guard everything, then list what's public
-When middleware requires sign-in, answer `/api` requests with a 401 in JSON instead of a redirect, and let through every file the public pages use, including video and fonts. Also let through sign-in, sign-up, reset and emailed-link routes, health checks, and webhooks, which prove themselves by signature.
+When middleware requires sign-in, answer `/api` requests with a 401 in JSON instead of a redirect, and let through every file the public pages use, including video and fonts. Also let through sign-in, sign-up, reset and emailed-link routes, health checks, and webhooks, which prove themselves by signature. Middleware is only the first gate, so check again where the data is read.
 - **Check:** open each public page in a private window and look for redirected files.
 
 ## Input
@@ -82,10 +82,11 @@ Choose the stored filename yourself, check the real file type, and serve uploads
 | Hole | Close it by |
 |---|---|
 | Database commands hidden in text | Bound parameters (`$1`), never joined strings. Column names and sort order come from a fixed list |
+| Commands or file paths built from text | Arguments passed as a list (`execFile`), never a shell string. Resolve a path, then check it's still inside the allowed folder |
 | Scripts hidden in text | The framework's own escaping; a sanitiser where HTML is allowed |
-| Another site sending requests as your user | Checking the origin on every request that changes something and is signed in by cookie, plus `SameSite` cookies |
+| Another site sending requests as your user | Refusing cookie-signed requests that change something unless `Sec-Fetch-Site` is `same-origin` or `none`. If that header is missing, `Origin` must be your own address. Add `SameSite` cookies, and allow a sibling subdomain only by its exact origin |
 | Scripts reading the session | `HttpOnly` and `Secure` cookies, nothing in local storage |
-| Your server fetching internal addresses | A list of allowed hosts, no redirects, and a connection to the exact address you checked, since DNS can change between the two |
+| Your server fetching internal addresses | A fixed list of allowed hosts and no redirects. If people can enter any address, see secure-code |
 | Floods of requests | Limits on sign-in, sign-up, reset and anything that costs money, counted across all servers |
 | Errors that explain your system | A plain message to the user and the detail in a private log, without passwords or tokens |
 
@@ -96,6 +97,8 @@ An email, web page or saved note can contain text written to steer the model. Pl
 - Let the model suggest and let code decide. Permission checks never live in the prompt.
 - Mark outside text clearly as quoted material, and keep other customers' data out of the conversation entirely.
 - Check what comes back before using it. One reply-drafting tool refuses any draft that brings in a link or address from its private notes.
+- Give its tools the rights of the person asking, not an admin key, or a prompt can fetch another customer's records.
+- Don't load images or links from its replies automatically. Their addresses can carry private data out.
 - A person approves anything that sends, pays, publishes or deletes.
 - Set a ceiling on message length, history and spend for each user.
 

@@ -1,6 +1,6 @@
 ---
 name: data-and-migrations
-description: Read before writing a migration, adding, renaming or removing a column, adding an index, importing files into a database, or planning backup and restore. Changes schemas and moves data without losing any or taking the app down. Also use for schema drift and index tuning. Covers one shared database and one database per service. For slow pages or API responses as a whole, start with fast-pages.
+description: Migrations, columns, backups. Open this first, even if the task looks routine, before writing a migration, adding, renaming or removing a column, adding an index, importing files into a database, or planning backup and restore. Changes schemas and moves data without losing any or taking the app down. Also use for schema drift and index tuning. Covers one shared database and one database per service. For slow pages or API responses as a whole, start with fast-pages.
 ---
 
 # Data and migrations
@@ -71,7 +71,7 @@ Give connections and queries a time limit. Size the pool so all instances togeth
 
 ## Backups
 
-- Keep a copy somewhere the main server's failure or a stolen login can't reach.
+- Keep a copy somewhere the main server's failure or a stolen login can't reach, and where nobody can delete it early.
 - Restore it on a schedule and compare row counts. An untested backup is a guess.
 - Match how long you keep them to what your privacy policy says.
 - Write down what isn't included, such as secrets, uploads and server settings.

@@ -1,6 +1,6 @@
 ---
 name: payments-and-access
-description: Read before writing any code for Stripe, checkout, subscriptions, free trials, billing webhooks, app store purchases or features limited to paying customers, including middleware that checks a plan. Keeps what people paid for and what they can use in step. Also use when someone paid but has no access, has two subscriptions or got a second trial. For general sign-in and roles use accounts-and-input.
+description: Stripe, billing, paid access. Open this first, even if the task looks routine, before writing or reviewing any code for Stripe, checkout, subscriptions, free trials, billing webhooks, app store purchases or features limited to paying customers, including middleware that checks a plan. Keeps what people paid for and what they can use in step. Also use when someone paid but has no access, has two subscriptions or got a second trial. For general sign-in and roles use accounts-and-input.
 ---
 
 # Payments and access
@@ -39,6 +39,7 @@ async function onBillingEvent(event) {
 - **In Stripe,** period dates are on the subscription's items, not the subscription. They show the current period even if its payment failed, so move `accessUntil` forward only when an invoice is paid.
 
 - **Breaks when:** an old "active" event lands after a cancellation and turns access back on. Or someone cancels, subscribes again, and a late event for the first subscription switches off the one they're paying for.
+- **Fetch inside the lock, not before it.** If two events each fetch and then wait their turn, the one holding older data can save last.
 - **Check:** replay an old event on a cancelled account; access stays off. Then cancel, subscribe again and replay an event for the first subscription; access stays on.
 
 ### Answer the provider quickly, and catch what you miss

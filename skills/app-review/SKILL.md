@@ -1,6 +1,6 @@
 ---
 name: app-review
-description: Read before auditing, reviewing or health checking a whole web app, 3-tier system or set of microservices. Returns a short ranked list of real problems with evidence. Also use before a launch or when taking over a codebase. Not for reviewing a single change, or for redesigning how an app looks.
+description: Whole-app health check. Open this first, even if the task looks routine, before auditing, reviewing or health checking a whole web app, 3-tier system or set of microservices. Returns a short ranked list of real problems with evidence. Also use before a launch or when taking over a codebase. Not for reviewing a single change, or for redesigning how an app looks. For security alone use secure-code or secure-platform.
 ---
 
 # App review
@@ -23,6 +23,8 @@ Don't load every skill at once. Pick the 3 to 5 highest-risk areas for this app 
 | Area | Skill |
 |---|---|
 | Permissions, sign-in, uploads, AI | `accounts-and-input` |
+| Weaknesses in the code itself | `secure-code` |
+| Servers, containers, cloud, pipelines, packages | `secure-platform` |
 | Subscriptions and paid features | `payments-and-access` |
 | Schema, queries, backups | `data-and-migrations` |
 | Calls to other systems | `connect-services` |

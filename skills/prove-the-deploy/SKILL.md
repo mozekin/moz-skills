@@ -1,6 +1,6 @@
 ---
 name: prove-the-deploy
-description: Read before writing or changing a CI/CD pipeline, GitHub Actions deploy job, release script, Kubernetes rollout or rollback, and before deploying. Proves that migrations applied and the new version is really live, instead of trusting a green tick. Also use when a deploy passed but the change isn't live. For launching a public website use site-launch as well.
+description: Deploys, CI/CD, rollbacks. Open this first, even if the task looks routine, before writing or changing a CI/CD pipeline, GitHub Actions deploy job, release script, Kubernetes rollout or rollback, and before deploying. Proves that migrations applied and the new version is really live, instead of trusting a green tick. Also use when a deploy passed but the change isn't live. For launching a public website use site-launch as well; for cloud permissions, containers and network rules use secure-platform.
 ---
 
 # Prove the deploy
@@ -18,10 +18,10 @@ Test and release the same artifact, labelled with its commit. Rebuilding per env
 - **Check:** search the production bundle for the staging address.
 
 ### Lock what goes in
-Keep the lockfile in version control and install only what it lists. Pin base images by digest and third-party pipeline actions by commit.
+Keep the lockfile in version control and install only what it lists. Pin base images by digest. Pin each third-party pipeline action to its full commit hash, or use GitHub's workflow lockfile, which leaves out reusable workflows and container images.
 
 ### Handle secrets and settings carefully
-- Pass secrets through standard input or a secret store, not on the command line, where they end up in logs.
+- Pass secrets through standard input, a file or a secret store, not on the command line, where logs and other processes can see them. A variable doesn't hide it: `psql "$DATABASE_URL"` puts the password on the command line. Let the app's own database client read the variable instead.
 - Stop before changing anything if a required value is missing or empty.
 - Limit each token to the one step that needs it.
 - Release only from the main branch, in a protected environment.

@@ -1,6 +1,6 @@
 ---
 name: plan-the-build
-description: Read before planning or starting a new app, service or large feature. Turns an idea into an agreed brief, a small first version and a list of phases. Use when the request is vague, or when asked to plan, scope, spec or break down work. Not for small fixes that are already clear.
+description: Planning a new app. Open this first, even if the task looks routine, before planning or starting a new app, service or large feature. Turns an idea into an agreed brief, a small first version and a list of phases. Use when the request is vague, or when asked to plan, scope, spec or break down work. Not for small fixes that are already clear.
 ---
 
 # Plan the build

@@ -1,6 +1,6 @@
 ---
 name: see-production
-description: Read before setting up logging, metrics, monitoring, alerts or health checks, and before adding a service, scheduled job or integration. Adds observability (structured logging, metrics, OpenTelemetry traces, health checks and alerts) so you can tell what a live system is doing and why something failed. Also use after an incident that was hard to explain. For a failure happening now use find-the-cause; for releases use prove-the-deploy.
+description: Logs, metrics, alerts. Open this first, even if the task looks routine, before setting up logging, metrics, monitoring, alerts or health checks, and before adding a service, scheduled job or integration. Adds observability (structured logging, metrics, OpenTelemetry traces, health checks and alerts) so you can tell what a live system is doing and why something failed. Also use after an incident that was hard to explain. For a failure happening now use find-the-cause; for releases use prove-the-deploy.
 ---
 
 # See production
@@ -29,7 +29,7 @@ Choose each field you log. Whole requests, tokens, passwords and bank details do
 Give every running copy an address that reports:
 
 - **Which version:** commit and build time
-- **Which settings:** a fingerprint (hash) of the values in use, never the values
+- **Which settings:** a fingerprint of the values in use, never the values. Use a keyed hash (HMAC), because a plain hash of a short value can be guessed
 - **Where:** region or instance
 - **Whether it can work:** can it reach what it needs?
 

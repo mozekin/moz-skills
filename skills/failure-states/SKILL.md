@@ -1,6 +1,6 @@
 ---
 name: failure-states
-description: Read before building a page, dashboard, form, streaming output or lazy-loaded part that loads or saves data. Makes screens behave when data is missing, slow, partial or refused, instead of going blank or showing something false. Also use when a screen goes blank, never finishes loading or shows zeros. For speed use fast-pages.
+description: Loading and error screens. Open this first, even if the task looks routine, before building or reviewing a component, page, dashboard, form, streaming output or lazy-loaded part that loads or saves data. Makes screens behave when data is missing, slow, partial or refused, instead of going blank or showing something false. Also use when a screen goes blank, never finishes loading or shows zeros. For speed use fast-pages.
 ---
 
 # Failure states

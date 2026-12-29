@@ -26,7 +26,7 @@ Start with a map: each service, its owner, its data, who it calls and which even
 - Does each service have its own secrets and database user?
 
 **Dependencies and secrets**
-- Is every service's package audit clean, including the ones nobody has touched lately?
+- Is every service's package audit clean, including the ones nobody has touched lately? An audit only shows published flaws, so are new versions held back for a few days?
 - Does any repository's history contain keys?
 
 **Contracts**

@@ -18,6 +18,14 @@ claude plugin install moz-skills@moz-skills
 
 Skills load by themselves when a request matches. To call one directly, type its name, such as `/moz-skills:app-review`.
 
+**If skills don't load when they should,** Claude may not have room to see their descriptions. It shortens or hides them when you have many skills installed, or when the model has a 200K context window. Give the list more room in `~/.claude/settings.json`:
+
+```json
+{ "skillListingBudgetFraction": 0.03 }
+```
+
+That sets aside up to 3% of the context window for the list.
+
 To install without the plugin, copy the folders you want from `skills/` into `~/.claude/skills/`. They use only the standard `name` and `description` fields; each works alone except `app-review`, which works best alongside the other skills it routes to.
 
 ## Skills
@@ -41,6 +49,13 @@ To install without the plugin, copy the folders you want from `skills/` into `~/
 | [failure-states](skills/failure-states/SKILL.md) | Handle missing, late and partial data on screen |
 | [fast-pages](skills/fast-pages/SKILL.md) | Find the work a slow page doesn't need to do |
 
+**Secure**
+
+| Skill | Use it to |
+|---|---|
+| [secure-code](skills/secure-code/SKILL.md) | Find and close the holes in an app's own code, with proof |
+| [secure-platform](skills/secure-platform/SKILL.md) | Lock down servers, containers, cloud, pipelines and secrets, and handle a leaked key |
+
 **Release and run**
 
 | Skill | Use it to |
@@ -56,6 +71,7 @@ To install without the plugin, copy the folders you want from `skills/` into `~/
 
 - **New app:** `plan-the-build`, then `choose-the-architecture`.
 - **Existing app:** `app-review`. It picks the other skills it needs, and has a checklist each for [3-tier apps](skills/app-review/references/three-tier.md) and [microservices](skills/app-review/references/microservices.md).
+- **Security check:** `secure-code` for the app, `secure-platform` for what it runs on.
 - **Splitting an app into services:** `choose-the-architecture`, `design-apis`, then `connect-services`.
 
 Your project's own instructions come first. If they say not to run tests or builds, most of the skills list the commands for you instead.

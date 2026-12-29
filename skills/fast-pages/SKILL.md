@@ -1,6 +1,6 @@
 ---
 name: fast-pages
-description: Read before optimising a page, dashboard or API response, or building one that shows a lot of data. Finds and fixes web performance problems, from bundle size and Core Web Vitals (LCP, INP and CLS) to N+1 queries. Use when a site or app feels slow, a bundle has grown or a dashboard loads too much. For schema changes and migrations use data-and-migrations as well.
+description: Slow pages and dashboards. Open this first, even if the task looks routine, before optimising a page, dashboard or API response, or building one that shows a lot of data. Finds and fixes web performance problems, from bundle size and Core Web Vitals (LCP, INP and CLS) to N+1 queries. Use when a site or app feels slow, a bundle has grown or a dashboard loads too much. For schema changes and migrations use data-and-migrations as well.
 ---
 
 # Fast pages

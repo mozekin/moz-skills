@@ -1,6 +1,6 @@
 ---
 name: design-apis
-description: Read before writing or changing HTTP endpoints, request or response formats, events, or any contract between a backend and its web, mobile or service callers. Covers partial updates, errors, paging, idempotency keys and versioning without breaking callers. Also use when renaming a field or retiring an old API. For retries, queues and timeouts use connect-services.
+description: API endpoints and formats. Open this first, even if the task looks routine, before writing or changing HTTP endpoints, request or response formats, events, or any contract between a backend and its web, mobile or service callers. Covers partial updates, errors, paging, idempotency keys and versioning without breaking callers. Also use when renaming a field or retiring an old API. For retries, queues and timeouts use connect-services.
 ---
 
 # Design APIs

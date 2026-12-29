@@ -1,6 +1,6 @@
 ---
 name: site-launch
-description: Read before building, redesigning or launching a public website or landing page, or changing its SEO, analytics, cookie consent, contact forms or accessibility. Makes sure visitors can use it, search engines can read it and enquiries arrive. For checking copy and claims use true-claims; for the release pipeline use prove-the-deploy.
+description: Public websites and SEO. Open this first, even if the task looks routine, before building, redesigning or launching a public website or landing page, or changing its SEO, analytics, cookie consent, contact forms or accessibility. Makes sure visitors can use it, search engines can read it and enquiries arrive. For checking copy and claims use true-claims; for the release pipeline use prove-the-deploy.
 ---
 
 # Site launch

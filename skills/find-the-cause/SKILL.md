@@ -1,6 +1,6 @@
 ---
 name: find-the-cause
-description: Read before trying a fix for an error, crash, wrong data, stack trace, a bug that only happens in production, or anything an earlier fix didn't solve. Debugs across the browser, server, database and other services, and fixes the cause instead of the symptom. For adding monitoring use see-production; for setting up deploys or proving a release went live use prove-the-deploy.
+description: Errors, crashes, wrong data. Open this first, even if the task looks routine, before trying a fix for an error, crash, wrong data, stack trace, a bug that only happens in production, or anything an earlier fix didn't solve. Debugs across the browser, server, database and other services, and fixes the cause instead of the symptom. For adding monitoring use see-production; for setting up deploys or proving a release went live use prove-the-deploy.
 ---
 
 # Find the cause

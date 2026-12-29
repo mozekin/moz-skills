@@ -1,6 +1,6 @@
 ---
 name: choose-the-architecture
-description: Read before deciding the overall shape of a system or splitting one up. Chooses between a 3-tier app, a modular monolith and microservices, and decides where boundaries and data ownership sit. Use when asked about microservices, monoliths, service boundaries or extracting a service, or when services have become tangled. To plan features and phases use plan-the-build.
+description: Monolith or microservices. Open this first, even if the task looks routine, before deciding the overall shape of a system or splitting one up. Chooses between a 3-tier app, a modular monolith and microservices, and decides where boundaries and data ownership sit. Use when asked about microservices, monoliths, service boundaries or extracting a service, or when services have become tangled. To plan features and phases use plan-the-build.
 ---
 
 # Choose the architecture
