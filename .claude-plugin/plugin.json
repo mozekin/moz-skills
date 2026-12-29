@@ -1,0 +1,9 @@
+{
+  "name": "moz-skills",
+  "version": "0.1.0",
+  "description": "Skills for building 3-tier apps and microservices that hold up in production: architecture, APIs, data, deploys, payments, frontends and launches.",
+  "author": { "name": "mozekin", "url": "https://github.com/mozekin" },
+  "repository": "https://github.com/mozekin/moz-skills",
+  "license": "MIT",
+  "keywords": ["skills", "3-tier", "microservices", "web-apps", "architecture", "security", "deployment"]
+}

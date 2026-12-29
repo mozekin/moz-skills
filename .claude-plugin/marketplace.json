@@ -1,0 +1,11 @@
+{
+  "name": "moz-skills",
+  "owner": { "name": "mozekin", "url": "https://github.com/mozekin" },
+  "plugins": [
+    {
+      "name": "moz-skills",
+      "source": "./",
+      "description": "Skills for building 3-tier apps and microservices that hold up in production."
+    }
+  ]
+}

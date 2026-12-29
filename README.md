@@ -1,0 +1,73 @@
+# moz-skills
+
+Skills that help Claude build web apps, 3-tier systems and microservices that hold up once real people use them.
+
+Each rule says what to do, what breaks without it and how to check. Lines marked **Seen** describe something that really went wrong, or was caught in review, in an app the author built.
+
+## Install
+
+In Claude Code:
+
+```bash
+claude plugin marketplace add mozekin/moz-skills
+```
+
+```bash
+claude plugin install moz-skills@moz-skills
+```
+
+Skills load by themselves when a request matches. To call one directly, type its name, such as `/moz-skills:app-review`.
+
+To install without the plugin, copy the folders you want from `skills/` into `~/.claude/skills/`. Each works alone, and they use only the standard `name` and `description` fields.
+
+## Skills
+
+**Plan and design**
+
+| Skill | Use it to |
+|---|---|
+| [plan-the-build](skills/plan-the-build/SKILL.md) | Agree a brief, a small first version and the phases after it |
+| [choose-the-architecture](skills/choose-the-architecture/SKILL.md) | Decide between 3-tier, a modular monolith and microservices |
+| [design-apis](skills/design-apis/SKILL.md) | Shape endpoints and events, and change them without breaking callers |
+
+**Build**
+
+| Skill | Use it to |
+|---|---|
+| [accounts-and-input](skills/accounts-and-input/SKILL.md) | Secure sign-in, permissions, uploads and AI features |
+| [payments-and-access](skills/payments-and-access/SKILL.md) | Keep what people paid for and what they can use in step |
+| [data-and-migrations](skills/data-and-migrations/SKILL.md) | Change schemas, import data and prove backups work |
+| [connect-services](skills/connect-services/SKILL.md) | Survive slow, repeated and failed calls between systems |
+| [failure-states](skills/failure-states/SKILL.md) | Handle missing, late and partial data on screen |
+| [fast-pages](skills/fast-pages/SKILL.md) | Find the work a slow page doesn't need to do |
+
+**Release and run**
+
+| Skill | Use it to |
+|---|---|
+| [prove-the-deploy](skills/prove-the-deploy/SKILL.md) | Confirm a release is really live |
+| [see-production](skills/see-production/SKILL.md) | Explain what happened from logs, metrics and traces |
+| [find-the-cause](skills/find-the-cause/SKILL.md) | Track a bug to its source |
+| [site-launch](skills/site-launch/SKILL.md) | Launch or replace a public website |
+| [true-claims](skills/true-claims/SKILL.md) | Check that what a site says is true |
+| [app-review](skills/app-review/SKILL.md) | Review a whole app and rank what to fix |
+
+## Where to start
+
+- **New app:** `plan-the-build`, then `choose-the-architecture`.
+- **Existing app:** `app-review`. It picks the other skills it needs, and has a checklist each for [3-tier apps](skills/app-review/references/three-tier.md) and [microservices](skills/app-review/references/microservices.md).
+- **Splitting an app into services:** `choose-the-architecture`, `design-apis`, then `connect-services`.
+
+Your project's own instructions come first. If they say not to run tests or builds, the skills list the commands for you instead.
+
+## Test the skills
+
+`evals/` has one realistic request for each skill, plus one that shouldn't trigger any. Running them uses your Claude plan or API credit: each case runs three times with the skills and three times without.
+
+```bash
+claude plugin eval . --case payments-and-access
+```
+
+## Licence
+
+[MIT](LICENSE)
