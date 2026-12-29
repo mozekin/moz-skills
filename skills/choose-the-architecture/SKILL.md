@@ -1,6 +1,6 @@
 ---
 name: choose-the-architecture
-description: Chooses between a 3-tier app, a modular monolith and microservices, and decides where boundaries and data ownership sit. Use when starting a system, when asked whether to split out a service or move to microservices, or when services have become tangled. Not for the shape of individual endpoints; use design-apis for that.
+description: Read before deciding the overall shape of a system or splitting one up. Chooses between a 3-tier app, a modular monolith and microservices, and decides where boundaries and data ownership sit. Use when asked about microservices, monoliths, service boundaries or extracting a service, or when services have become tangled. To plan features and phases use plan-the-build.
 ---
 
 # Choose the architecture
@@ -63,8 +63,12 @@ Move one capability at a time and keep the old path working:
 1. Enforce the module boundary inside the existing app.
 2. Give the module its own tables, reached only through its functions.
 3. Put the new service behind the same interface.
-4. Send it a small share of traffic, compare results, then increase.
-5. Delete the old path once its traffic is zero.
+4. Copy its data across and keep the copy in sync. The old database is still the one that counts.
+5. Move reads over gradually and compare the answers.
+6. Switch writes in one go, or one whole customer at a time, and note how to switch back.
+7. Delete the old path and tables once nothing uses them.
+
+- **Breaks when:** a share of writes goes to the new service while the rest go to the old one. Each database then holds orders the other can't see.
 
 ## Record the decision
 

@@ -2,7 +2,7 @@
 
 Skills that help Claude build web apps, 3-tier systems and microservices that hold up once real people use them.
 
-Each rule says what to do, what breaks without it and how to check. Lines marked **Seen** describe something that really went wrong, or was caught in review, in an app the author built.
+Each rule says what to do. Where it isn't obvious, **Breaks when** says what goes wrong without it and **Check** gives a way to test it. Lines marked **Seen** describe something that really went wrong, or was caught in review, in an app the author built.
 
 ## Install
 
@@ -62,10 +62,10 @@ Your project's own instructions come first. If they say not to run tests or buil
 
 ## Test the skills
 
-`evals/` has one realistic request for each skill, plus near-miss and unrelated requests that shouldn't trigger any. Running them uses your Claude plan or API credit: each case runs three times with the skills and three times without.
+`evals/` has one realistic request for each skill, harder build requests where every lesson is graded separately, and near-miss and unrelated requests that shouldn't trigger any. Running them uses your Claude plan or API credit: each case runs three times with the skills and three times without.
 
 ```bash
-claude plugin eval . --case payments-and-access
+claude plugin eval . --case start-checkout
 ```
 
 ## Licence

@@ -1,6 +1,6 @@
 ---
 name: prove-the-deploy
-description: Sets up or reviews build and release pipelines, and proves a release is really live and working rather than trusting a green tick. Use when creating CI/CD, deploying, rolling out or rolling back, handling release secrets and settings, or when a deploy passed but the change isn't live. For launching a public website use site-launch as well.
+description: Read before writing or changing a CI/CD pipeline, GitHub Actions deploy job, release script, Kubernetes rollout or rollback, and before deploying. Proves that migrations applied and the new version is really live, instead of trusting a green tick. Also use when a deploy passed but the change isn't live. For launching a public website use site-launch as well.
 ---
 
 # Prove the deploy
@@ -14,6 +14,8 @@ A green pipeline means the commands finished. It doesn't mean users have the new
 
 ### Build once and promote it
 Test and release the same artifact, labelled with its commit. Rebuilding per environment ships something you never tested.
+- **Exception:** values compiled into browser code, such as `NEXT_PUBLIC_*`, are fixed at build time. Serve them at runtime, or build per environment and test that exact build.
+- **Check:** search the production bundle for the staging address.
 
 ### Lock what goes in
 Keep the lockfile in version control and install only what it lists. Pin base images by digest and third-party pipeline actions by commit.
@@ -39,15 +41,45 @@ Remove a feature switch once everyone has the feature. Each one left behind is a
 
 ## After release: prove it
 
-### Ask the running system which version it is
-Expose the commit on a health endpoint, and wait until **every** instance and region reports the new one.
+Put these checks in the pipeline as steps that can fail. Describing them in a comment or a note doesn't count.
+
+### Prove the migration applied
+A migrate command can finish successfully without applying anything.
+- **Seen:** a tool stopped at a question it couldn't ask in CI and still reported success. In another release, a migration file was never registered, so it was skipped.
+
+```ts
+// Runs straight after the migrate command. Drizzle shown; most tools keep a similar table.
+const files = readdirSync('migrations').filter((f) => f.endsWith('.sql')).length;
+const { entries } = JSON.parse(readFileSync('migrations/meta/_journal.json', 'utf8'));
+const [row] = await sql`select max(created_at) as latest from drizzle.__drizzle_migrations`;
+if (files !== entries.length) throw new Error('A migration file is not registered');
+if (Number(row.latest) !== entries.at(-1).when) throw new Error('The newest migration was not applied');
+```
+
+### Prove the new version is live
+Have the app report its commit, then wait for it. `rollout status` and a green tick only say the platform is content.
+
+```bash
+ok=0
+for i in $(seq 60); do
+  live=$(curl -fsS --max-time 5 "$APP_URL/api/health" | jq -r .commit) || live=none
+  if [ "$live" = "$GITHUB_SHA" ]; then ok=$((ok + 1)); else ok=0; fi
+  [ "$ok" -ge 10 ] && exit 0
+  sleep 3
+done
+echo "Still serving $live, expected $GITHUB_SHA"; exit 1
+```
+
+Behind a load balancer each request reaches one instance, so repeated matches are a strong sign, not proof. With several instances or regions, list them through the platform and check each one.
 
 ### Check settings, not only code
 - **Seen:** a platform restarted servers on the new version with the settings they were first started with. Two regions stayed wrong until they went idle.
-- **Fix that worked:** the app reports a fingerprint of its settings, and any server that doesn't match is replaced.
+- **Do:** have the app report a fingerprint of its settings, and replace any server that doesn't match.
 
-### Check the result, not the exit code
-Read back what should have changed: the column exists, the file is served, the job is scheduled.
+### Check what the browser gets
+Every server can be up to date while visitors still see the old site from a cache.
+- Page HTML should be revalidated on each visit. Files with a hash in their name can be cached for good.
+- **Check:** compare the script names in the HTML served from outside your network with those in the new build. Look for a service worker serving old files.
 
 ### Use it as a user would
 Complete one real task from outside your network, once signed in and once signed out. Stay with it until normal traffic has used the change.

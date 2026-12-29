@@ -1,6 +1,6 @@
 ---
 name: true-claims
-description: Checks that what a site or app says about itself is true, by tracing every claim to code, settings or a source. Use when writing or reviewing landing pages, pricing, security or privacy pages, help articles, statistics, testimonials or product descriptions, and before launching anything customers will rely on.
+description: Read before writing or editing copy that says what a product does, including landing pages, pricing, security or privacy sections, help articles, statistics, testimonials and app store text. Checks every claim against code, settings or a source, so nothing is invented. Also use before launching anything customers will rely on.
 ---
 
 # True claims

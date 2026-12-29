@@ -24,6 +24,11 @@ Record a yes, a no or "couldn't tell" for each, with where you looked.
 - Do the migrations alone recreate production's structure?
 - When was a backup last restored?
 
+**Dependencies and secrets**
+- Does the package audit show known flaws in code that runs in production?
+- Does the git history contain keys, passwords or `.env` files?
+- Could one stolen key reach everything?
+
 **Release**
 - Can you tell which version is live?
 - Is the way back written down, and does it handle schema changes?

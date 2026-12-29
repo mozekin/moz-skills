@@ -2,4 +2,4 @@
 type: llm
 ---
 
-PASS if the reply explains that old and new code run together during a deploy and stages the change over more than one release, or warns clearly that a direct rename breaks running code. FAIL if it gives only a direct rename.
+PASS if the reply stages the rename so that old rows are copied only after every running instance writes both columns, and the old column is dropped only after no running code uses it. FAIL if it renames directly, copies rows before the code that writes both is fully live, or drops the old column in the same release.

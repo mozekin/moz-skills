@@ -1,6 +1,6 @@
 ---
 name: connect-services
-description: Makes calls between services, queues, background jobs and third-party APIs survive slowness, duplicates and partial failure. Use when one system calls another, when adding a queue, webhook, worker, sync or outside provider, or when dealing with timeouts, retries, idempotency, duplicate processing or data that disagrees between services. For billing webhooks and subscriptions use payments-and-access.
+description: Read before writing code that calls another system, such as a third-party API, queue, webhook, background worker, scheduled job or data sync. Makes those calls survive slowness, duplicates and partial failure. Covers timeouts, retries, idempotency, paging through an API, OAuth token refresh, duplicate processing and data that disagrees between services. For billing webhooks and subscriptions use payments-and-access.
 ---
 
 # Connect services
@@ -19,18 +19,21 @@ Keep it shorter than the limit of whoever is calling you.
 Retry timeouts, 429s and 5xx errors, and only when repeating the request is safe. Wait longer each time, add randomness, obey `Retry-After`, and stop after a few tries. Retry at one layer only: three layers making three attempts each is 27 calls.
 
 ### Expect every message more than once
-Queues and webhooks redeliver. Record the message id in the same transaction as its effect.
+Queues and webhooks redeliver. Record the message id and its effect in one statement or transaction, so neither happens alone.
 
 ```sql
-BEGIN;
-INSERT INTO processed_messages (consumer, message_id)
-VALUES ('billing', $1) ON CONFLICT DO NOTHING;
--- No row inserted? Already handled: commit, acknowledge, stop.
-UPDATE accounts SET credit = credit + $2 WHERE id = $3;
-COMMIT;
+-- needs PRIMARY KEY (consumer, message_id)
+WITH first_time AS (
+  INSERT INTO processed_messages (consumer, message_id) VALUES ('billing', $1)
+  ON CONFLICT (consumer, message_id) DO NOTHING
+  RETURNING 1
+)
+UPDATE accounts SET credit = credit + $2
+WHERE id = $3 AND EXISTS (SELECT 1 FROM first_time);
 ```
 
-- **Check:** deliver the same message twice. The result should match delivering it once.
+A transaction can't cover an email or a card charge. For those, pass the message id as the provider's idempotency key. If the provider has none, decide which is worse after a crash, sending twice or not at all, and write the choice down.
+- **Check:** deliver the same message twice, and once more after stopping the worker halfway. The result should match delivering it once.
 
 ### Don't rely on order
 Treat an event as "something changed", then read the current state from its owner. If you must apply events directly, carry a version number and ignore older ones.
@@ -53,7 +56,9 @@ Limit pages, rows, bytes and run time for any sync.
 - **Breaks when:** a paging bug on the other side becomes an endless loop on yours.
 
 ### Let one worker refresh a shared token
-Two workers refreshing together can save the older token over the newer one. Save it only if the stored value is still the one you read.
+Lock that connection, read the token again, refresh only if it's still expired, save the new one, then unlock.
+- **Breaks when:** two workers send the same refresh token. Providers that issue a new one each time can treat the second use as theft and cancel both, so the customer is disconnected at random. Checking only when you save is too late.
+- **Check:** expire a token and start two syncs together. The provider sees one refresh.
 
 ### Re-check before saving slow work
 - **Seen:** a sync that was already running could write its results back after the user had disconnected the account.

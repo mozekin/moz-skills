@@ -1,6 +1,6 @@
 ---
 name: data-and-migrations
-description: Changes database schemas, moves data, writes queries and sets up backups without losing data or taking the app down. Use when adding or altering tables, writing migrations, importing files, tuning indexes or fixing schema drift, or planning backup and restore. Covers one shared database and one database per service. For slow pages or API responses as a whole, start with fast-pages.
+description: Read before writing a migration, adding, renaming or removing a column, adding an index, importing files into a database, or planning backup and restore. Changes schemas and moves data without losing any or taking the app down. Also use for schema drift and index tuning. Covers one shared database and one database per service. For slow pages or API responses as a whole, start with fast-pages.
 ---
 
 # Data and migrations
@@ -19,15 +19,23 @@ Don't trust the exit code. Read the recorded version, or look for the new column
 - **Seen:** a migration file was never registered, so the deploy skipped it and shipped code that used missing columns.
 - **Seen:** a schema tool stopped at a question it couldn't ask in CI and still reported success.
 
-### Expand, migrate, contract
-Old and new code run side by side during a deploy, so each step must suit both.
-1. Add the new column or table, optional.
-2. Write to both, and copy old rows across in batches.
-3. Switch reads to the new one.
-4. In a later release, remove the old one.
+### Rename and remove in stages
+During a deploy, old and new code run side by side, and you may need to go back. To replace a column:
+1. Add the new one, optional.
+2. Release code that writes both and still reads the old one. Wait until **every** instance runs it.
+3. Copy older rows in small batches, then count mismatches until there are none.
+4. Release code that reads the new one and still writes both, so you can roll back.
+5. Make the old one optional, then release code that stops writing it.
+6. Drop it in a later release.
+
+- **Breaks when:** the copy runs while an old instance is still writing, so its rows are missed. Or the column is dropped while running code still writes to it, and every insert fails.
+- If a short planned outage is acceptable, stopping the app and changing it directly is simpler. Say so and let the person choose.
 
 ### Don't block a busy table
-Know which changes lock a table in your database. In PostgreSQL, build indexes on live tables with `CREATE INDEX CONCURRENTLY`, which can't run inside a transaction. Give migrations their own connection, without the app's query limit, and set a lock timeout so they fail quickly instead of queueing everyone else.
+Give migrations their own connection, without the app's query limit, and set a lock timeout so they fail quickly instead of queueing everyone else. In PostgreSQL:
+- **Indexes:** use `CREATE INDEX CONCURRENTLY`, outside a transaction. A failed build leaves an invalid index behind, so look for `NOT indisvalid` in `pg_index`, drop it and retry.
+- **Foreign keys and checks:** add them `NOT VALID`, then run `VALIDATE CONSTRAINT` as a separate step.
+- **Not null on a large table:** validate a `CHECK (col IS NOT NULL)` first, so the change doesn't scan the table while holding the lock.
 
 ## Everyday queries
 
@@ -42,7 +50,13 @@ Match the index to the filter and the sort, such as `(user_id, date)`. Look at t
 Unique, foreign key, not-null and check constraints hold when two requests arrive together. A check in code doesn't.
 
 ### Protect against simultaneous edits
-Update only if the row is unchanged (`WHERE id = $1 AND version = $2`), or lock it. When no row matches, tell the user instead of overwriting.
+Lock the row, or update it only if it's unchanged:
+
+```sql
+UPDATE invoices SET total = $3, version = version + 1 WHERE id = $1 AND version = $2;
+```
+
+Without `version = version + 1` the check always passes. When no row matches, tell the user instead of overwriting.
 
 ### Set limits
 Give connections and queries a time limit. Size the pool so all instances together stay under the database's maximum.
@@ -50,7 +64,7 @@ Give connections and queries a time limit. Size the pool so all instances togeth
 ## Imports
 
 - For small imports, write inside one transaction so a failure leaves nothing half done. For large ones, commit per batch into a staging table or tag rows with an `import_id` so locks stay short and a failed run cleans up cleanly.
-- Decide what makes a row a duplicate, and enforce it with a constraint.
+- Decide what makes a row a duplicate, and enforce it with a unique constraint. In PostgreSQL one constraint error cancels the whole transaction, so insert with `ON CONFLICT (...) DO NOTHING RETURNING ...` and report the rows that didn't come back. Check everything else before inserting.
 - Treat dates as ambiguous. `03/04/2026` is April or March depending on the source.
   - **Seen:** an importer read day-first dates correctly in one format and wrongly in two others.
 - Show what was skipped, and why.
@@ -64,7 +78,7 @@ Give connections and queries a time limit. Size the pool so all instances togeth
 
 ## By architecture
 
-**3-tier:** one database, one migration history. Run migrations as a single step before the new code starts, not from each instance as it boots.
+**3-tier:** one database, one migration history. Run migrations as a single step, not from each instance as it boots: additions before the new code starts, removals only after no running code uses them.
 
 **Microservices:**
 - Each service has its own database, migrations and backups.

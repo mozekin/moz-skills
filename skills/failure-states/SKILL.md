@@ -1,6 +1,6 @@
 ---
 name: failure-states
-description: Makes screens behave when data is missing, slow, partial or refused, instead of going blank or showing something false. Use when building or reviewing pages, dashboards, forms, streaming output or lazy-loaded parts, or when an app crashes, hangs or shows zeros. For speed use fast-pages.
+description: Read before building a page, dashboard, form, streaming output or lazy-loaded part that loads or saves data. Makes screens behave when data is missing, slow, partial or refused, instead of going blank or showing something false. Also use when a screen goes blank, never finishes loading or shows zeros. For speed use fast-pages.
 ---
 
 # Failure states
@@ -24,8 +24,9 @@ The normal case gets built because someone looks at it. These are the cases nobo
 ## Rules
 
 ### Contain optional parts
-A chart, map, 3D view or chat box shouldn't be able to take the page with it. Give each an error boundary and a simple fallback.
+A chart, map, 3D view or chat box shouldn't be able to take the page with it. Give each an error boundary and a simple fallback. In React, boundaries only catch errors while drawing. Catch failed loads, clicks and timers yourself, keep the error in state and show the same fallback.
 - **Seen:** a 3D viewer needed a photo fallback for browsers and devices that couldn't run it.
+- **Check:** block the widget's script, then only its data. Both show the fallback.
 
 ### Expect old tabs after a release
 Someone with yesterday's page open will ask for files that no longer exist. Reload once, then show an error. Reloading without a limit traps them in a loop.
@@ -36,8 +37,9 @@ If the screen updates before the server agrees, put it back when the server refu
 - **Seen:** an app kept showing changes that had never been saved.
 
 ### Treat a stream that stops as unfinished
-Wait for the explicit "done" message before saving or presenting it as complete.
+Wait for the explicit end message, then check why it ended. An AI reply that hits its length limit still ends normally; with Claude, a `stop_reason` of `max_tokens` means it was cut off. Save it as complete only if both are right.
 - **Seen:** AI summaries that were cut off halfway were saved as if they were whole.
+- **Check:** set a very low length limit. The result is marked incomplete and isn't saved as finished.
 
 ### Protect what people typed
 Keep the form filled after an error, put the message beside the field, and stop a second click sending it twice. Clearing an optional field must really clear it.

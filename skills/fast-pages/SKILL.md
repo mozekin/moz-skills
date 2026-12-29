@@ -1,6 +1,6 @@
 ---
 name: fast-pages
-description: Finds and fixes web performance problems that make pages and API responses slow, from bundle size and Core Web Vitals (LCP, INP, CLS) to N+1 queries. Use when a site or app feels slow, when optimising a page, when a bundle has grown, when a dashboard loads too much, or when building pages that show a lot of data. For schema changes and migrations use data-and-migrations as well.
+description: Read before optimising a page, dashboard or API response, or building one that shows a lot of data. Finds and fixes web performance problems, from bundle size and Core Web Vitals (LCP, INP and CLS) to N+1 queries. Use when a site or app feels slow, a bundle has grown or a dashboard loads too much. For schema changes and migrations use data-and-migrations as well.
 ---
 
 # Fast pages
@@ -9,9 +9,9 @@ Most slow pages are doing work nobody asked for. Find it and stop doing it befor
 
 ## Measure first
 
-Use a production build, a mid-range phone setting and an account with years of data. Write down the numbers so you can prove a change helped.
+Use a production build, a mid-range phone setting and an account with years of data. Write down the numbers so you can prove a change helped. Use Lighthouse or the browser's performance panel for pages, the bundle report for downloads, and `EXPLAIN (ANALYZE, BUFFERS)` for PostgreSQL queries.
 
-Google's "good" limits, for three out of four visits: main content within 2.5 seconds, response to a tap within 200 milliseconds, and a layout shift score under 0.1.
+Google's "good" limits, for three out of four visits: main content within 2.5 seconds, response to a tap within 200 milliseconds, and a layout shift score under 0.1. Those limits describe real visits, so check them with real-user data. A lab test can't measure tap response properly.
 
 Then split the wait: server thinking, downloading, or the browser working. Fix the largest.
 
@@ -53,7 +53,8 @@ Twenty rows shouldn't mean twenty-one queries. Count the queries one page makes.
 Two calls that don't need each other shouldn't wait in line.
 
 ### Cache with care
-Decide who may share the copy, how long it lasts and what clears it. Mark personal responses `private` or `no-store`. One shared by mistake shows a customer someone else's data.
+Decide who may share the copy, how long it lasts and what clears it. Mark personal responses `private` or `no-store`. Server caches such as Redis or a framework's data cache ignore those headers, so put the user's id in the key. One entry shared by mistake shows a customer someone else's data.
+- **Check:** load the page as two users, one straight after the other.
 
 ## By architecture
 

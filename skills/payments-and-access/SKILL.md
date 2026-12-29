@@ -1,6 +1,6 @@
 ---
 name: payments-and-access
-description: Builds or reviews subscriptions, checkout, free trials, billing webhooks and paid access so customers get exactly what they paid for. Use when adding Stripe, app store purchases or any payment provider, gating features by plan, or fixing people who paid but have no access, double subscriptions or repeated trials. For general sign-in and roles use accounts-and-input.
+description: Read before writing any code for Stripe, checkout, subscriptions, free trials, billing webhooks, app store purchases or features limited to paying customers, including middleware that checks a plan. Keeps what people paid for and what they can use in step. Also use when someone paid but has no access, has two subscriptions or got a second trial. For general sign-in and roles use accounts-and-input.
 ---
 
 # Payments and access
@@ -15,25 +15,32 @@ Every client (web, mobile, API) reads the same record, and only billing code and
 - **Seen:** free access given by listing an email in the code never reached the mobile app, which read a different source. An admin setting on the account did.
 
 ### Set access from the live subscription, not the event
-Events arrive late, twice and out of order. Use one as a signal, then fetch the current state.
+Events arrive late, twice and out of order. Use one as a signal, then fetch the current state. Keep one row per subscription, because an account can have an old one and a new one.
 
 ```ts
 async function onBillingEvent(event) {
-  const id = await subscriptionIdFor(event);                  // resolve via invoice/charge for refunds & disputes
+  const id = await subscriptionIdFor(event);                  // refunds and disputes: find it through the invoice
   if (!id) return;
   await withSharedLock(id, { timeoutMs: 5000 }, async () => { // DB or Redis lock, not process memory
     const live = await billing.getSubscription(id, { timeoutMs: 3000 });
-    await setAccess(live.metadata.accountId, {
-      subscriptionId: id,
+    const accountId = live.metadata.accountId;
+    if (!accountId) throw new Error(`Subscription ${id} has no account id`); // fail, so it's retried and noticed
+    await saveSubscription({
+      id, accountId, source: 'stripe',
       allowed: hasAccess(live),                               // matches the state table below
       accessUntil: live.currentPeriodEnd,
     });
   });
 }
+// An account has access while ANY of its subscription rows allows it.
 ```
 
-- **Breaks when:** an old "active" event lands after a cancellation and turns access back on.
-- **Check:** replay an old event on a cancelled account. Access stays off.
+- **Breaks when:** an old "active" event lands after a cancellation and turns access back on. Or someone cancels, subscribes again, and a late event for the first subscription switches off the one they're paying for.
+- **Check:** replay an old event on a cancelled account; access stays off. Then cancel, subscribe again and replay an event for the first subscription; access stays on.
+
+### Answer the provider quickly, and catch what you miss
+Verify the event, store it, reply with a 2xx, then do the work from a queue. Slow replies time out and get resent. Providers also stop trying in the end (Stripe after about three days), so compare every subscription with the provider once a day and report differences.
+- **Check:** stop the worker for ten minutes during a purchase, then start it. Access catches up without help.
 
 ### Decide what each state means
 Write it down before coding.
@@ -44,12 +51,15 @@ Write it down before coding.
 | Payment failed, still retrying | Your choice; set a limit and tell the customer |
 | Unpaid, paused, incomplete, cancelled | No |
 | Cancelled but paid until a date | Yes, until that date |
+| Refunded | Your choice, for full and partial refunds. A refund doesn't cancel the subscription by itself |
+| Disputed | Your choice; many pause access until it's settled |
 
 ### Prove an event is genuine
 Verify the signature against the raw request body before parsing it, compare secrets in constant time, and reject anything unsigned.
 
 ### Match the payer by your own account id
-Set the id when you create the checkout and read it back from the event. People often pay with a different email address.
+Set the id when you create the checkout and read it back from the subscription. People often pay with a different email address.
+- **In Stripe:** put it in `subscription_data.metadata`. Metadata on the Checkout Session itself isn't copied to the subscription, so the webhook would find nothing.
 - **Check:** pay using an email that isn't the account's. The right account gets access.
 
 ### Allow one open checkout per account
@@ -63,13 +73,15 @@ The customer returns seconds before the event arrives. Show "confirming your pay
 - **Check:** delay the webhook by 30 seconds and complete a payment.
 
 ### Give a trial once, and say what happens next
-Look for earlier subscriptions by stored customer and by verified email. Without a trial, say the card is charged today.
+In the code that creates the checkout, look for any earlier subscription, in any state, under the stored customer and under other customers with the same verified email. Add the trial only if there is none. Without a trial, say the card is charged today.
+- **Check:** cancel during a trial and subscribe again. The second checkout has no trial.
 
 ### Never trust a price from the browser
 The client sends a plan name. The server looks up the price. Store money as whole minor units (cents) with its currency.
 
-### Keep test purchases out of production on purpose
-Ignore sandbox events by default, with a named setting for when testers need them and a date to switch it off.
+### Keep test purchases separate, but don't block App Review
+Mark each purchase as real or test, and leave test ones out of revenue. With a web provider, production refuses test-mode events. Apple is the exception: its reviewers buy in the sandbox using your live app, so a sandbox purchase there must still unlock the features.
+- **Breaks when:** production ignores every sandbox purchase, the reviewer pays, nothing unlocks and the update is rejected.
 
 ### Leave the exits open
 Someone whose payment lapsed must still reach billing, cancellation, their data and account deletion.

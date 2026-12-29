@@ -1,6 +1,6 @@
 ---
 name: site-launch
-description: Builds, improves and launches public websites and landing pages so visitors can use them, search engines can read them and enquiries arrive. Use when creating a marketing or business site, redesigning an existing one, going live, or fixing SEO, analytics, cookie consent, forms or accessibility on a public page. For verifying copy and claims use true-claims; for the release pipeline use prove-the-deploy.
+description: Read before building, redesigning or launching a public website or landing page, or changing its SEO, analytics, cookie consent, contact forms or accessibility. Makes sure visitors can use it, search engines can read it and enquiries arrive. For checking copy and claims use true-claims; for the release pipeline use prove-the-deploy.
 ---
 
 # Site launch
@@ -26,8 +26,8 @@ Record what works before touching it:
 - **Check:** look for any redirect or refused file on every public page.
 
 ### Make cookie choices work straight away
-- **Seen:** pressing Accept did nothing until the next page load, because the update was sent in a form the analytics script ignored.
-- **Check:** accept, reject and ignore the banner, watching what's sent each time. After "reject", or with the browser's Global Privacy Control signal on, marketing tags stay quiet.
+- **Seen:** pressing Accept did nothing until the next page load, because the code pushed `'consent'`, `'update'` and the settings to `dataLayer` as three separate items, which Google's tag ignores. Calling `gtag('consent', 'update', {...})` fixed it.
+- **Check:** accept, reject and ignore the banner, watching what's sent each time. Ignoring it counts as no: nothing optional loads until someone accepts. The same goes for "reject" and for the browser's Global Privacy Control signal.
 
 ### Keep private links out of analytics
 - **Seen:** sign-in tokens from emailed links could end up in page view reports.
@@ -41,12 +41,12 @@ Send the form for real and find the message in the inbox, spam folder included. 
 - Each page has its own title, description, preferred address and one main heading.
 - The sitemap lists only live pages, and missing pages return a real 404.
 - Structured data repeats only what visitors can see.
-- Test sites are blocked from search, and the live one isn't.
+- Test sites sit behind a password or carry `noindex`. Don't block them in `robots.txt` as well, because search engines then can't see the `noindex`. Confirm it's gone from the live site.
 - Shared links show the right title and image.
 
 ### Make it usable by everyone
 - Complete the main task using only a keyboard, and always see where you are.
-- Give text a contrast of at least 4.5 to 1, large text 3 to 1.
+- Give text a contrast of at least 4.5 to 1. Large text (24 px, or about 19 px bold), icons and field borders need 3 to 1.
 - Label every field, name every icon button, and describe images that carry meaning.
 - Don't rely on colour alone, and respect the reduced motion setting.
 

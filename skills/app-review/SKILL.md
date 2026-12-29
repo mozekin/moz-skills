@@ -1,6 +1,6 @@
 ---
 name: app-review
-description: Reviews a whole existing web app, 3-tier system or set of microservices and returns a short ranked list of real problems with evidence. Use when asked to audit, review, health check or improve an app, before a launch, or when taking over a codebase. For reviewing a single change use a code review instead.
+description: Read before auditing, reviewing or health checking a whole web app, 3-tier system or set of microservices. Returns a short ranked list of real problems with evidence. Also use before a launch or when taking over a codebase. Not for reviewing a single change, or for redesigning how an app looks.
 ---
 
 # App review
@@ -33,6 +33,8 @@ Don't load every skill at once. Pick the 3 to 5 highest-risk areas for this app 
 | Speed | `fast-pages` |
 | Public pages | `site-launch`, `true-claims` |
 | Boundaries and ownership | `choose-the-architecture` |
+
+Two checks belong to no single skill, so always do them: run the package manager's audit for known flaws, and search the full git history, not only current files, for keys and passwords. A key found there must be replaced, because deleting the line leaves it in the history.
 
 Then run the checklist for its shape: [3-tier](references/three-tier.md) or [microservices](references/microservices.md).
 

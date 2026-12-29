@@ -1,15 +1,19 @@
 ---
 name: find-the-cause
-description: Debugs and tracks down why something is broken across the browser, server, database and other services, fixing the cause instead of the symptom. Use when debugging or troubleshooting an error, crash, wrong data, stack trace, a bug that only happens in production, or a fix that did not work. For adding monitoring use see-production; for setting up deploys or proving a release went live use prove-the-deploy.
+description: Read before trying a fix for an error, crash, wrong data, stack trace, a bug that only happens in production, or anything an earlier fix didn't solve. Debugs across the browser, server, database and other services, and fixes the cause instead of the symptom. For adding monitoring use see-production; for setting up deploys or proving a release went live use prove-the-deploy.
 ---
 
 # Find the cause
 
 A bug is a difference between what you believe and what's true. Find the belief that's wrong.
 
+## First, stop the damage
+
+If customers are affected now, roll back or switch the feature off before investigating. Save the logs and the failing request first, because a restart can erase them.
+
 ## 1. Pin down the report
 
-Write one sentence: who did what, what they expected, what they got, since when. Read the whole error, including the first one in the log. Later errors are often echoes.
+Write one sentence: who did what, what they expected, what they got, since when. Read the whole error, including the first one in the log. Later errors are often echoes. Then list what changed since it last worked: releases, settings, data, other companies' services.
 
 ## 2. See it happen
 

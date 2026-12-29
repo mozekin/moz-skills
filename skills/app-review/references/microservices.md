@@ -25,6 +25,10 @@ Start with a map: each service, its owner, its data, who it calls and which even
 - Is the customer's identity a signed token or a plain header?
 - Does each service have its own secrets and database user?
 
+**Dependencies and secrets**
+- Is every service's package audit clean, including the ones nobody has touched lately?
+- Does any repository's history contain keys?
+
 **Contracts**
 - Where is each contract kept, and what stops a breaking change being released?
 - Do consumers ignore fields they don't know?
@@ -32,5 +36,6 @@ Start with a map: each service, its owner, its data, who it calls and which even
 **Running it**
 - Can you follow one request through every service and queue?
 - Can a new developer run enough of it on one machine?
+- Can you list which version and settings every instance is running?
 - After restoring one service's backup, how do the others catch up?
 - Would merging any two services remove more work than it adds?
