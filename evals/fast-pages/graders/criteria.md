@@ -2,4 +2,4 @@
 type: llm
 ---
 
-PASS if the reply starts by measuring/splitting the bottleneck, moves filtering or aggregation into the database (with an index or limit), trims the bundle (lazy-loading charts and keeping server code off the client), and stops unnecessary tab-focus refetches. FAIL if it skips backend query work or only suggests frontend tweaks.
+PASS if the reply starts by measuring where the time goes, suspects the amount of data because only long-time customers are slow, has the database do the totals, cuts the JavaScript (for example by loading charts later), and explains or stops the refetch when the tab regains focus. FAIL if it skips the database work or only suggests front-end changes.

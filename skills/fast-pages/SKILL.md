@@ -29,7 +29,7 @@ Fetch a tab's code when someone moves towards it, and a chart when it's about to
 Turn off automatic preloading for footer links, rarely used fonts and pages few people visit. Each one competes with what the visitor is waiting for.
 
 ### Delay other companies' scripts
-Load analytics and chat after the page is usable. Remove the ones no one reads.
+Load analytics and chat after the page is usable, and after any consent they need. Remove the ones no one reads.
 
 ### Hold space for late arrivals
 Set image dimensions. Put banners in the first HTML, so the page doesn't jump when they appear.

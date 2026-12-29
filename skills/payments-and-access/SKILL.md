@@ -21,19 +21,22 @@ Events arrive late, twice and out of order. Use one as a signal, then fetch the 
 async function onBillingEvent(event) {
   const id = await subscriptionIdFor(event);                  // refunds and disputes: find it through the invoice
   if (!id) return;
-  await withSharedLock(id, { timeoutMs: 5000 }, async () => { // DB or Redis lock, not process memory
+  await withExclusiveLock(id, { timeoutMs: 5000 }, async () => { // in the database or Redis, not process memory
     const live = await billing.getSubscription(id, { timeoutMs: 3000 });
     const accountId = live.metadata.accountId;
     if (!accountId) throw new Error(`Subscription ${id} has no account id`); // fail, so it's retried and noticed
     await saveSubscription({
       id, accountId, source: 'stripe',
-      allowed: hasAccess(live),                               // matches the state table below
-      accessUntil: live.currentPeriodEnd,
+      allowed: hasAccess(live) && !(await onHold(id)),        // the state table below, plus your own refund and dispute records
+      accessUntil: await paidUntil(id),                       // end of the trial or last PAID period, plus a day for late renewals
     });
   });
 }
-// An account has access while ANY of its subscription rows allows it.
+// An account has access while ANY of its subscription rows allows it, or an admin grant is on.
 ```
+
+- **Refunds and disputes** don't show on the subscription, which can stay active through both. Record them yourself when their events arrive, and read that record in `onHold`.
+- **In Stripe,** period dates are on the subscription's items, not the subscription. They show the current period even if its payment failed, so move `accessUntil` forward only when an invoice is paid.
 
 - **Breaks when:** an old "active" event lands after a cancellation and turns access back on. Or someone cancels, subscribes again, and a late event for the first subscription switches off the one they're paying for.
 - **Check:** replay an old event on a cancelled account; access stays off. Then cancel, subscribe again and replay an event for the first subscription; access stays on.
@@ -63,7 +66,7 @@ Set the id when you create the checkout and read it back from the subscription. 
 - **Check:** pay using an email that isn't the account's. The right account gets access.
 
 ### Allow one open checkout per account
-Reuse the open one, close any extras, and refuse a new one while a subscription is live.
+Lock the account, then ask the provider, not your own record, for open checkouts and live subscriptions. Your record can be seconds behind. Reuse the open checkout, close any extras, and refuse a new one while a subscription is live.
 - **Seen:** two browser tabs could start two subscriptions for the same person.
 - **Check:** open checkout in two tabs and try to pay in both.
 
@@ -73,7 +76,7 @@ The customer returns seconds before the event arrives. Show "confirming your pay
 - **Check:** delay the webhook by 30 seconds and complete a payment.
 
 ### Give a trial once, and say what happens next
-In the code that creates the checkout, look for any earlier subscription, in any state, under the stored customer and under other customers with the same verified email. Add the trial only if there is none. Without a trial, say the card is charged today.
+In the code that creates the checkout, look for any earlier subscription, in any state, under the stored customer and under other customers with the same verified email. Add the trial only if there is none. Stripe leaves cancelled subscriptions out of its list unless you ask for `status: 'all'`. Without a trial, say the card is charged today.
 - **Check:** cancel during a trial and subscribe again. The second checkout has no trial.
 
 ### Never trust a price from the browser

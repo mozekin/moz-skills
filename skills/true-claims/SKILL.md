@@ -1,6 +1,6 @@
 ---
 name: true-claims
-description: Read before writing or editing copy that says what a product does, including landing pages, pricing, security or privacy sections, help articles, statistics, testimonials and app store text. Checks every claim against code, settings or a source, so nothing is invented. Also use before launching anything customers will rely on.
+description: Read before writing or editing copy that says what a product does, including landing pages, pricing, security or privacy sections, help articles, statistics, testimonials and app store text. Checks every claim against code, settings or a source, so nothing is invented.
 ---
 
 # True claims

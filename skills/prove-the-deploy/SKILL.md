@@ -51,15 +51,18 @@ A migrate command can finish successfully without applying anything.
 // Runs straight after the migrate command. Drizzle shown; most tools keep a similar table.
 const files = readdirSync('migrations').filter((f) => f.endsWith('.sql')).length;
 const { entries } = JSON.parse(readFileSync('migrations/meta/_journal.json', 'utf8'));
-const [row] = await sql`select max(created_at) as latest from drizzle.__drizzle_migrations`;
+const rows = await sql`select created_at from drizzle.__drizzle_migrations`;
+const applied = new Set(rows.map((row) => Number(row.created_at)));
+const skipped = entries.filter((entry) => !applied.has(entry.when)).map((entry) => entry.tag);
 if (files !== entries.length) throw new Error('A migration file is not registered');
-if (Number(row.latest) !== entries.at(-1).when) throw new Error('The newest migration was not applied');
+if (skipped.length) throw new Error(`Not applied: ${skipped.join(', ')}`);
 ```
 
 ### Prove the new version is live
 Have the app report its commit, then wait for it. `rollout status` and a green tick only say the platform is content.
 
 ```bash
+: "${APP_URL:?not set}" "${GITHUB_SHA:?not set}"
 ok=0
 for i in $(seq 60); do
   live=$(curl -fsS --max-time 5 "$APP_URL/api/health" | jq -r .commit) || live=none

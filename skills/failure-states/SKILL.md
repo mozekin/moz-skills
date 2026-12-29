@@ -24,7 +24,7 @@ The normal case gets built because someone looks at it. These are the cases nobo
 ## Rules
 
 ### Contain optional parts
-A chart, map, 3D view or chat box shouldn't be able to take the page with it. Give each an error boundary and a simple fallback. In React, boundaries only catch errors while drawing. Catch failed loads, clicks and timers yourself, keep the error in state and show the same fallback.
+A chart, map, 3D view or chat box shouldn't be able to take the page with it. Give each an error boundary and a simple fallback. In React, boundaries catch errors from rendering, effects and failed `React.lazy` loads. They don't catch clicks, timers or data requests, so catch those yourself, keep the error in state and show the same fallback.
 - **Seen:** a 3D viewer needed a photo fallback for browsers and devices that couldn't run it.
 - **Check:** block the widget's script, then only its data. Both show the fallback.
 
@@ -37,7 +37,7 @@ If the screen updates before the server agrees, put it back when the server refu
 - **Seen:** an app kept showing changes that had never been saved.
 
 ### Treat a stream that stops as unfinished
-Wait for the explicit end message, then check why it ended. An AI reply that hits its length limit still ends normally; with Claude, a `stop_reason` of `max_tokens` means it was cut off. Save it as complete only if both are right.
+Wait for the explicit end message, then check why it ended. An AI reply that hits its length limit still ends normally. With Claude, only a `stop_reason` of `end_turn`, or a `stop_sequence` you set, means a finished reply; `max_tokens`, `refusal` and the rest don't. Save it as complete only if both are right.
 - **Seen:** AI summaries that were cut off halfway were saved as if they were whole.
 - **Check:** set a very low length limit. The result is marked incomplete and isn't saved as finished.
 

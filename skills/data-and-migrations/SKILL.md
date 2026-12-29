@@ -23,7 +23,7 @@ Don't trust the exit code. Read the recorded version, or look for the new column
 During a deploy, old and new code run side by side, and you may need to go back. To replace a column:
 1. Add the new one, optional.
 2. Release code that writes both and still reads the old one. Wait until **every** instance runs it.
-3. Copy older rows in small batches, then count mismatches until there are none.
+3. Copy older rows in small batches, then count mismatches until there are none. Compare with `IS DISTINCT FROM`, because `<>` skips rows where either side is null.
 4. Release code that reads the new one and still writes both, so you can roll back.
 5. Make the old one optional, then release code that stops writing it.
 6. Drop it in a later release.
@@ -33,8 +33,8 @@ During a deploy, old and new code run side by side, and you may need to go back.
 
 ### Don't block a busy table
 Give migrations their own connection, without the app's query limit, and set a lock timeout so they fail quickly instead of queueing everyone else. In PostgreSQL:
-- **Indexes:** use `CREATE INDEX CONCURRENTLY`, outside a transaction. A failed build leaves an invalid index behind, so look for `NOT indisvalid` in `pg_index`, drop it and retry.
-- **Foreign keys and checks:** add them `NOT VALID`, then run `VALIDATE CONSTRAINT` as a separate step.
+- **Indexes:** use `CREATE INDEX CONCURRENTLY`. It can't run in a transaction, so give it its own step in the deploy. A failed build leaves an invalid index behind, so look for `NOT indisvalid` in `pg_index`, drop it and retry.
+- **Foreign keys and checks:** add them `NOT VALID`, then run `VALIDATE CONSTRAINT` in a separate transaction. Some tools, including Drizzle, run all waiting migrations in one transaction, so put the two in separate releases.
 - **Not null on a large table:** validate a `CHECK (col IS NOT NULL)` first, so the change doesn't scan the table while holding the lock.
 
 ## Everyday queries
@@ -64,7 +64,7 @@ Give connections and queries a time limit. Size the pool so all instances togeth
 ## Imports
 
 - For small imports, write inside one transaction so a failure leaves nothing half done. For large ones, commit per batch into a staging table or tag rows with an `import_id` so locks stay short and a failed run cleans up cleanly.
-- Decide what makes a row a duplicate, and enforce it with a unique constraint. In PostgreSQL one constraint error cancels the whole transaction, so insert with `ON CONFLICT (...) DO NOTHING RETURNING ...` and report the rows that didn't come back. Check everything else before inserting.
+- Decide what makes a row a duplicate, and enforce it with a unique constraint. If one of its columns can be empty, use `UNIQUE NULLS NOT DISTINCT` (PostgreSQL 15 and later), or empty values never count as duplicates. In PostgreSQL one constraint error cancels the whole transaction, so insert with `ON CONFLICT (...) DO NOTHING RETURNING ...` and report the rows that didn't come back. Check everything else before inserting.
 - Treat dates as ambiguous. `03/04/2026` is April or March depending on the source.
   - **Seen:** an importer read day-first dates correctly in one format and wrongly in two others.
 - Show what was skipped, and why.

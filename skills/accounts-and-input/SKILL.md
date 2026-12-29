@@ -40,7 +40,7 @@ A button doesn't stop this one, because the victim presses it too.
 - **Breaks when:** someone signs up with your email address and a password they chose. You confirm the address, and their password now opens your account.
 - **Do:** ask for the password on the confirmation page, or have the person set a new one there. Do the same when a Google or Apple sign-in matches an unconfirmed account, and end its older sessions.
 - **Seen:** a sign-up flow had this hole. Part of the fix was tying each emailed link to the password it was sent for.
-- **Check:** sign up as someone else, confirm from their inbox, then try the first password. It fails.
+- **Check:** sign up as someone else, confirm from their inbox, without knowing the first password. Either you're refused, or that password stops working.
 
 ### Emailed links are temporary passwords
 Keep only a hash and let each work once. Sign-in and reset links last minutes; a confirmation link can last a day. After a password reset, sign out every session.
@@ -58,7 +58,7 @@ Count failures two ways: per account, and per source. As an account's count rise
 - **Check:** read the library's advisories, then its settings for `state`, PKCE and token storage.
 
 ### Guard everything, then list what's public
-When middleware requires sign-in, answer `/api` requests with a 401 in JSON instead of a redirect, and let through every file the public pages use, including video and fonts.
+When middleware requires sign-in, answer `/api` requests with a 401 in JSON instead of a redirect, and let through every file the public pages use, including video and fonts. Also let through sign-in, sign-up, reset and emailed-link routes, health checks, and webhooks, which prove themselves by signature.
 - **Check:** open each public page in a private window and look for redirected files.
 
 ## Input
@@ -71,7 +71,7 @@ Cap rows, columns, unpacked size and time while the file is being read.
 ### Don't let uploads run on your site
 Choose the stored filename yourself, check the real file type, and serve uploads from a separate domain or as downloads with `X-Content-Type-Options: nosniff`.
 - **Breaks when:** someone uploads an HTML or SVG file, and opening it runs their script as the visitor.
-- **Check:** upload an SVG containing a script and open its link. Nothing runs.
+- **Check:** upload an SVG containing a script and open its link. Nothing runs on your site's own domain.
 
 ### Check the address the router sees
 - **Seen:** a security check compared the raw address, so `/%61pi/...` reached an `/api/...` route without it.
@@ -83,7 +83,7 @@ Choose the stored filename yourself, check the real file type, and serve uploads
 |---|---|
 | Database commands hidden in text | Bound parameters (`$1`), never joined strings. Column names and sort order come from a fixed list |
 | Scripts hidden in text | The framework's own escaping; a sanitiser where HTML is allowed |
-| Another site sending requests as your user | Checking the origin on every request that changes something, plus `SameSite` cookies |
+| Another site sending requests as your user | Checking the origin on every request that changes something and is signed in by cookie, plus `SameSite` cookies |
 | Scripts reading the session | `HttpOnly` and `Secure` cookies, nothing in local storage |
 | Your server fetching internal addresses | A list of allowed hosts, no redirects, and a connection to the exact address you checked, since DNS can change between the two |
 | Floods of requests | Limits on sign-in, sign-up, reset and anything that costs money, counted across all servers |

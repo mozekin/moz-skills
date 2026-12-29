@@ -65,7 +65,7 @@ Move one capability at a time and keep the old path working:
 3. Put the new service behind the same interface.
 4. Copy its data across and keep the copy in sync. The old database is still the one that counts.
 5. Move reads over gradually and compare the answers.
-6. Switch writes in one go, or one whole customer at a time, and note how to switch back.
+6. Switch writes in one go, or one whole customer at a time. Pause writes, let the copy catch up, then switch. Keep copying new writes back to the old database until you're sure, or switching back loses them.
 7. Delete the old path and tables once nothing uses them.
 
 - **Breaks when:** a share of writes goes to the new service while the rest go to the old one. Each database then holds orders the other can't see.

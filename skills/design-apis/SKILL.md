@@ -52,7 +52,7 @@ Correct shape isn't enough. Check that the date exists, the number is finite and
 Set a default and a maximum size. If rows are added while people read, hand back a marker for "continue after this row". Page numbers will repeat or miss rows. Sort by something unique, such as `(created_at, id)`, or rows with the same time get skipped.
 
 ### Make a repeated request harmless
-Accept a key with anything that creates a record or moves money. Same key, same answer, one effect. Store keys per account, so nobody can be sent another customer's saved answer. The same key with different contents gets a 422, and a repeat while the first is still running gets a 409.
+Accept a key with anything that creates a record or moves money. Same key, same answer, one effect. Store keys per account, so nobody can be sent another customer's saved answer. The same key with different contents gets a 422, and a repeat while the first is still running gets a 409. Save the key and its effect in one transaction, or let a key left behind by a crash be picked up again. Otherwise every retry gets that 409.
 
 ### Return chosen fields, not database rows
 Pick each field you send. Otherwise the next private column added to the table is public by default.
@@ -75,7 +75,7 @@ Everything else breaks someone, so do it in stages:
 **Microservices:**
 - Store each contract with the service that owns it.
 - Have every consumer list the parts it depends on, and check that list in the owner's pipeline.
-- Consumers skip fields they don't recognise, so either side can release first.
+- Consumers skip fields they don't recognise, so the owner can add a field first.
 - Name events for what happened, such as `booking.cancelled`. Include an event id, the time, a format version and the record's id. Leave out secrets, and include personal details only if a consumer needs them.
 
 ## Finish

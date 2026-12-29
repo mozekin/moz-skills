@@ -1,6 +1,6 @@
 ---
 name: see-production
-description: Read before releasing a feature, service, scheduled job or integration, and when setting up monitoring, telemetry or alerts. Adds observability (structured logging, metrics, OpenTelemetry traces, health checks and alerts) so you can tell what a live system is doing and why something failed. Also use after an incident that was hard to explain. For a failure happening now use find-the-cause.
+description: Read before setting up logging, metrics, monitoring, alerts or health checks, and before adding a service, scheduled job or integration. Adds observability (structured logging, metrics, OpenTelemetry traces, health checks and alerts) so you can tell what a live system is doing and why something failed. Also use after an incident that was hard to explain. For a failure happening now use find-the-cause; for releases use prove-the-deploy.
 ---
 
 # See production

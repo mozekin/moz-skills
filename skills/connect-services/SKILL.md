@@ -16,21 +16,21 @@ Keep it shorter than the limit of whoever is calling you.
 - **Check:** point the call at an address that never answers. The page should still respond.
 
 ### Retry carefully
-Retry timeouts, 429s and 5xx errors, and only when repeating the request is safe. Wait longer each time, add randomness, obey `Retry-After`, and stop after a few tries. Retry at one layer only: three layers making three attempts each is 27 calls.
+Retry timeouts, 429s, 5xx errors and a 409 that says your first attempt is still running. Retry only when repeating the request is safe, and send the same idempotency key each time. Wait longer each time, add randomness, obey `Retry-After`, and stop after a few tries. Retry at one layer only: three layers making three attempts each is 27 calls.
 
 ### Expect every message more than once
-Queues and webhooks redeliver. Record the message id and its effect in one statement or transaction, so neither happens alone.
+Queues and webhooks redeliver. Record the message id and its effect in one transaction, so neither happens alone.
 
 ```sql
 -- needs PRIMARY KEY (consumer, message_id)
-WITH first_time AS (
-  INSERT INTO processed_messages (consumer, message_id) VALUES ('billing', $1)
-  ON CONFLICT (consumer, message_id) DO NOTHING
-  RETURNING 1
-)
-UPDATE accounts SET credit = credit + $2
-WHERE id = $3 AND EXISTS (SELECT 1 FROM first_time);
+BEGIN;
+INSERT INTO processed_messages (consumer, message_id) VALUES ('billing', $1)
+ON CONFLICT (consumer, message_id) DO NOTHING;           -- 0 rows: already handled, so stop here
+UPDATE accounts SET credit = credit + $2 WHERE id = $3;  -- 0 rows: ROLLBACK and fail the message
+COMMIT;
 ```
+
+- **Breaks when:** the message arrives before the account exists. If you commit anyway, it's marked as handled, nothing is credited, and every retry is skipped.
 
 A transaction can't cover an email or a card charge. For those, pass the message id as the provider's idempotency key. If the provider has none, decide which is worse after a crash, sending twice or not at all, and write the choice down.
 - **Check:** deliver the same message twice, and once more after stopping the worker halfway. The result should match delivering it once.
@@ -61,6 +61,7 @@ Lock that connection, read the token again, refresh only if it's still expired, 
 - **Check:** expire a token and start two syncs together. The provider sees one refresh.
 
 ### Re-check before saving slow work
+In the transaction that saves the results, lock the connection's row and stop if it's gone or disconnected. A check made before that transaction leaves a gap.
 - **Seen:** a sync that was already running could write its results back after the user had disconnected the account.
 - **Check:** disconnect during a sync. Nothing should come back.
 

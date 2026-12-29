@@ -2,7 +2,7 @@
 
 Skills that help Claude build web apps, 3-tier systems and microservices that hold up once real people use them.
 
-Each rule says what to do. Where it isn't obvious, **Breaks when** says what goes wrong without it and **Check** gives a way to test it. Lines marked **Seen** describe something that really went wrong, or was caught in review, in an app the author built.
+Each rule says what to do. Where it isn't obvious, **Breaks when** says what goes wrong without it and **Check** gives a way to test it. Lines marked **Seen** describe something that really happened in an app the author built, usually a failure or a problem caught in review.
 
 ## Install
 
@@ -58,7 +58,7 @@ To install without the plugin, copy the folders you want from `skills/` into `~/
 - **Existing app:** `app-review`. It picks the other skills it needs, and has a checklist each for [3-tier apps](skills/app-review/references/three-tier.md) and [microservices](skills/app-review/references/microservices.md).
 - **Splitting an app into services:** `choose-the-architecture`, `design-apis`, then `connect-services`.
 
-Your project's own instructions come first. If they say not to run tests or builds, the skills list the commands for you instead.
+Your project's own instructions come first. If they say not to run tests or builds, most of the skills list the commands for you instead.
 
 ## Test the skills
 
