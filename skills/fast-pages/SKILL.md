@@ -1,6 +1,6 @@
 ---
 name: fast-pages
-description: Finds and fixes what makes pages and API responses slow, from browser downloads to database queries. Use when a site or app feels slow, when a bundle has grown, when a dashboard loads too much, or when building pages that show a lot of data. For schema changes and indexes use data-and-migrations as well.
+description: Finds and fixes web performance problems that make pages and API responses slow, from bundle size and Core Web Vitals (LCP, INP, CLS) to N+1 queries. Use when a site or app feels slow, when optimising a page, when a bundle has grown, when a dashboard loads too much, or when building pages that show a lot of data. For schema changes and migrations use data-and-migrations as well.
 ---
 
 # Fast pages
@@ -63,4 +63,4 @@ Decide who may share the copy, how long it lasts and what clears it. Mark person
 
 ## Finish
 
-Give before and after numbers, measured the same way, with the device, data and network used. If something didn't help, take it back out and say so. If you couldn't measure, call the change untested.
+Give before and after numbers, measured the same way, with the device, data and network used. If something didn't help, take it back out and say so. If you couldn't measure, call the change untested. If the project's rules say not to run builds or tests, give the measurement commands instead.

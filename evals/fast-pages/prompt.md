@@ -3,4 +3,4 @@ max_turns: 15
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-Our dashboard calls GET /transactions, which returns all of a user's transactions, then filters to this month in the browser. It's slow for older customers. What should we do?
+Our React analytics page takes 6 seconds to become usable for long-time customers. The network tab shows a 2.8 MB JS bundle (including admin charts and a shared server schema file), and GET /reports loads every historical order row and computes monthly totals in the browser, refetching whenever the user switches back to the tab. Where do we start?

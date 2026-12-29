@@ -60,4 +60,4 @@ Complete one real task from outside your network, once signed in and once signed
 
 ## Finish
 
-Report the commit now live, where you confirmed it, the user task you tried and the rollback command. If anything is unconfirmed, say so and don't call the release done. Deploy only when the person has asked you to.
+Report the commit now live, where you confirmed it, the user task you tried and the rollback command. If anything is unconfirmed, say so and don't call the release done. Deploy only when the person has asked you to. If the project's rules say not to run builds or checks, list the commands for the person to run instead.

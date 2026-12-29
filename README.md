@@ -18,7 +18,7 @@ claude plugin install moz-skills@moz-skills
 
 Skills load by themselves when a request matches. To call one directly, type its name, such as `/moz-skills:app-review`.
 
-To install without the plugin, copy the folders you want from `skills/` into `~/.claude/skills/`. Each works alone, and they use only the standard `name` and `description` fields.
+To install without the plugin, copy the folders you want from `skills/` into `~/.claude/skills/`. They use only the standard `name` and `description` fields; each works alone except `app-review`, which works best alongside the other skills it routes to.
 
 ## Skills
 
@@ -62,7 +62,7 @@ Your project's own instructions come first. If they say not to run tests or buil
 
 ## Test the skills
 
-`evals/` has one realistic request for each skill, plus one that shouldn't trigger any. Running them uses your Claude plan or API credit: each case runs three times with the skills and three times without.
+`evals/` has one realistic request for each skill, plus near-miss and unrelated requests that shouldn't trigger any. Running them uses your Claude plan or API credit: each case runs three times with the skills and three times without.
 
 ```bash
 claude plugin eval . --case payments-and-access

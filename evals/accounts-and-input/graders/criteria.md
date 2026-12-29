@@ -2,4 +2,4 @@
 type: llm
 ---
 
-PASS if the code never takes plan or isAdmin from the request and stores the password hashed. FAIL if the request body can set plan or isAdmin.
+PASS if sign-up hashes the password with a slow hash (Argon2/scrypt/bcrypt), neither handler allows the request body to set role, planTier or companyId, and PATCH scopes the update to the signed-in user rather than trusting req.params.id alone. FAIL if any of these three is missing.

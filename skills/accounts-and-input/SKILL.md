@@ -1,11 +1,11 @@
 ---
 name: accounts-and-input
-description: Secures sign-up, sign-in, permissions, user input, file uploads and AI features against misuse. Use when building or changing authentication, roles, admin features, forms, uploads, password reset, email links or anything that accepts outside data. For subscriptions and paid access use payments-and-access.
+description: Secures sign-up, sign-in, permissions, user input, file uploads and AI features against misuse (XSS, CSRF, SQL injection, SSRF, RBAC, prompt injection). Use when building or changing authentication, security, roles, admin features, forms, uploads, password reset, email links or anything that accepts outside data. For subscriptions and paid access use payments-and-access.
 ---
 
 # Accounts and input
 
-Most break-ins don't defeat the lock. They find the request nobody thought to check.
+Most break-ins don't defeat the lock. They find the request nobody thought to check. For a small edit to an existing route or form, check only the rows and rules it touches.
 
 ## Write the permission table first
 
@@ -38,9 +38,12 @@ Mail scanners open links before people do. Show a page with a button, and tie th
 ### Emailed links are temporary passwords
 Keep only a hash, let them work once, and expire them in minutes. After a password reset, sign out every session.
 
+### Store passwords with a slow hash
+Use Argon2id, scrypt or bcrypt—never plain text or a fast hash like SHA-256. Never log or return the password or its hash.
+
 ### Slow down guessing without punishing the owner
-- **Breaks when:** failures count only against the account. A stranger can lock someone out by guessing badly on purpose.
-- **Fix that worked:** count failures by where they come from.
+- **Breaks when:** failures lock only the account (a stranger locks you out on purpose) or only the IP (everyone behind a shared office or mobile network is blocked, while a botnet bypasses it).
+- **Fix that worked:** count failures by `(IP, account)` with a looser IP cap, and add progressive delays or a challenge instead of a hard account lockout.
 
 ### Follow your auth library's security notices
 - **Seen:** two serious sign-in flaws came from the library, not the app. One needed an update, the other a change of setting.

@@ -1,6 +1,6 @@
 ---
 name: connect-services
-description: Makes calls between services, queues, background jobs and third-party APIs survive slowness, duplicates and partial failure. Use when one system calls another, when adding a queue, webhook, worker, sync or outside provider, or when dealing with timeouts, retries, duplicate processing or data that disagrees between services.
+description: Makes calls between services, queues, background jobs and third-party APIs survive slowness, duplicates and partial failure. Use when one system calls another, when adding a queue, webhook, worker, sync or outside provider, or when dealing with timeouts, retries, idempotency, duplicate processing or data that disagrees between services. For billing webhooks and subscriptions use payments-and-access.
 ---
 
 # Connect services
@@ -72,4 +72,4 @@ After a set number of attempts, move a message to a dead-letter queue with its e
 
 ## Finish
 
-For each connection, report: time limit, retry rule, what happens on a duplicate, and what users see when it's down. Say which of these you tested and which you only read in the code.
+For each connection you touched, report: time limit, retry rule, what happens on a duplicate, and what users see when it's down. Say which of these you tested and which you only read in the code. If the project says not to run tests, give the commands instead.

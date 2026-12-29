@@ -1,6 +1,6 @@
 ---
 name: site-launch
-description: Builds, improves and launches public websites and landing pages so visitors can use them, search engines can read them and enquiries arrive. Use when creating a marketing or business site, redesigning an existing one, going live, or fixing SEO, analytics, cookie consent, forms or accessibility on a public page. For the release pipeline use prove-the-deploy.
+description: Builds, improves and launches public websites and landing pages so visitors can use them, search engines can read them and enquiries arrive. Use when creating a marketing or business site, redesigning an existing one, going live, or fixing SEO, analytics, cookie consent, forms or accessibility on a public page. For verifying copy and claims use true-claims; for the release pipeline use prove-the-deploy.
 ---
 
 # Site launch
@@ -67,4 +67,4 @@ Define colours, spacing and type once, and have the site and the app read from i
 
 ## Finish
 
-Report each check as done, failed or not tried, with the page. List what the owner still needs to supply.
+Report each check as done, failed or not tried, with the page. List what the owner still needs to supply. If the project's rules say not to run live checks or send test forms, list the steps for the person to run instead.

@@ -1,6 +1,6 @@
 ---
 name: see-production
-description: Adds logs, metrics, traces, health checks and alerts so you can tell what a live system is doing and why something failed. Use when releasing a feature, adding a service, scheduled job or integration, setting up monitoring or alerts, or after an incident that was hard to explain. For a failure happening now use find-the-cause.
+description: Adds observability—structured logging, metrics, OpenTelemetry traces, health checks and alerts—so you can tell what a live system is doing and why something failed. Use when releasing a feature, adding a service, scheduled job or integration, setting up monitoring, telemetry or alerts, or after an incident that was hard to explain. For a failure happening now use find-the-cause.
 ---
 
 # See production
@@ -60,4 +60,4 @@ Watch for silence as well. A nightly backup that stops running doesn't produce a
 
 ## Finish
 
-Break something on purpose, somewhere safe, and explain it using only what the system recorded. Paste the line that gave it away. Set off every alert you added and confirm it reached a person. Say what you couldn't try.
+Break something on purpose, somewhere safe, and explain it using only what the system recorded. Paste the line that gave it away. Set off every alert you added and confirm it reached a person. Say what you couldn't try. If the project's rules say not to run commands or trigger live alerts, list the steps for the person to run instead.

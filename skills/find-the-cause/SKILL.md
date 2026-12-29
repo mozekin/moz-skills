@@ -1,6 +1,6 @@
 ---
 name: find-the-cause
-description: Tracks down why something is broken across the browser, server, database and other services, and fixes the cause instead of the symptom. Use when there is an error, crash, failed deploy, wrong data, a bug that only happens in production, or a fix that did not work. For adding monitoring use see-production.
+description: Debugs and tracks down why something is broken across the browser, server, database and other services, fixing the cause instead of the symptom. Use when debugging or troubleshooting an error, crash, wrong data, stack trace, a bug that only happens in production, or a fix that did not work. For adding monitoring use see-production; for setting up deploys or proving a release went live use prove-the-deploy.
 ---
 
 # Find the cause

@@ -5,7 +5,7 @@ description: Makes screens behave when data is missing, slow, partial or refused
 
 # Failure states
 
-The normal case gets built because someone looks at it. These are the cases nobody looks at until a customer does.
+The normal case gets built because someone looks at it. These are the cases nobody looks at until a customer does. For a small edit to an existing screen, check only the states your change affects.
 
 ## Design five versions of every view
 

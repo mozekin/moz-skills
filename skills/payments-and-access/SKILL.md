@@ -19,12 +19,14 @@ Events arrive late, twice and out of order. Use one as a signal, then fetch the 
 
 ```ts
 async function onBillingEvent(event) {
-  const id = subscriptionIdFrom(event);
-  await withLock(id, async () => {               // one at a time per subscription
-    const live = await billing.getSubscription(id);
+  const id = await subscriptionIdFor(event);                  // resolve via invoice/charge for refunds & disputes
+  if (!id) return;
+  await withSharedLock(id, { timeoutMs: 5000 }, async () => { // DB or Redis lock, not process memory
+    const live = await billing.getSubscription(id, { timeoutMs: 3000 });
     await setAccess(live.metadata.accountId, {
       subscriptionId: id,
-      allowed: ['active', 'trialing'].includes(live.status),
+      allowed: hasAccess(live),                               // matches the state table below
+      accessUntil: live.currentPeriodEnd,
     });
   });
 }

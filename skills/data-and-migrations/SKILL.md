@@ -1,6 +1,6 @@
 ---
 name: data-and-migrations
-description: Changes database schemas, moves data, writes queries and sets up backups without losing data or taking the app down. Use when adding or altering tables, writing migrations, importing files, fixing slow queries or schema drift, or planning backup and restore. Covers one shared database and one database per service.
+description: Changes database schemas, moves data, writes queries and sets up backups without losing data or taking the app down. Use when adding or altering tables, writing migrations, importing files, tuning indexes or fixing schema drift, or planning backup and restore. Covers one shared database and one database per service. For slow pages or API responses as a whole, start with fast-pages.
 ---
 
 # Data and migrations
@@ -49,7 +49,7 @@ Give connections and queries a time limit. Size the pool so all instances togeth
 
 ## Imports
 
-- Write in batches inside one transaction, so a failure leaves nothing half done.
+- For small imports, write inside one transaction so a failure leaves nothing half done. For large ones, commit per batch into a staging table or tag rows with an `import_id` so locks stay short and a failed run cleans up cleanly.
 - Decide what makes a row a duplicate, and enforce it with a constraint.
 - Treat dates as ambiguous. `03/04/2026` is April or March depending on the source.
   - **Seen:** an importer read day-first dates correctly in one format and wrongly in two others.

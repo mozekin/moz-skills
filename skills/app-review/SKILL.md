@@ -18,7 +18,7 @@ Agree the scope if it's large. Money, accounts and stored data come first.
 
 ## 2. Work through the areas
 
-Use the matching skill for each area that applies:
+Don't load every skill at once. Pick the 3 to 5 highest-risk areas for this app first (accounts, money and stored data before speed or public pages), work through them in passes or separate subagents, and load the rest only if the scope calls for it. If a sibling skill isn't installed, fall back to the checklist below.
 
 | Area | Skill |
 |---|---|
