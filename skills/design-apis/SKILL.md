@@ -29,7 +29,7 @@ Then turn the examples into a schema both sides generate types from.
 ## Rules
 
 ### Fail the same way everywhere
-Choose one error format for the whole system. The standard one (RFC 9457, above) saves inventing your own. Callers should branch on `type`, and people should be able to read `title`.
+Choose one error format for the whole system. The standard one (RFC 9457, above) saves inventing your own. Callers should branch on `type`, and `title` should make sense to a person.
 
 ### Refuse API callers in their own language
 A redirect to a sign-in page suits a browser page, not a data request.

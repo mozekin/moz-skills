@@ -16,7 +16,7 @@ A green pipeline means the commands finished. It doesn't mean users have the new
 Test and release the same artifact, labelled with its commit. Rebuilding per environment ships something you never tested.
 
 ### Lock what goes in
-Commit the lockfile and install exactly from it. Pin base images by digest and third-party pipeline actions by commit.
+Keep the lockfile in version control and install only what it lists. Pin base images by digest and third-party pipeline actions by commit.
 
 ### Handle secrets and settings carefully
 - Pass secrets through standard input or a secret store, not on the command line, where they end up in logs.

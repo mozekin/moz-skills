@@ -57,7 +57,7 @@ Search for the same mistake elsewhere. A bad pattern has usually been copied.
 
 ## 8. Keep it fixed
 
-Repeat the original steps and watch it work. Add a test that fails without the fix, if the project wants tests. Repair any data the bug damaged; fixing the code doesn't fix the rows.
+Repeat the original steps and watch it work. If the project wants tests, add one that catches this bug when the fix is removed. Repair any data the bug damaged; fixing the code doesn't fix the rows.
 
 ## Finish
 

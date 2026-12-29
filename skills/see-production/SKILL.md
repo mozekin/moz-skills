@@ -60,4 +60,4 @@ Watch for silence as well. A nightly backup that stops running doesn't produce a
 
 ## Finish
 
-Break something on purpose, somewhere safe, and explain it using only what the system recorded. Paste the line that gave it away. Fire each new alert once and confirm a person received it. Say what you couldn't try.
+Break something on purpose, somewhere safe, and explain it using only what the system recorded. Paste the line that gave it away. Set off every alert you added and confirm it reached a person. Say what you couldn't try.
