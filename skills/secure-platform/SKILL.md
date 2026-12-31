@@ -1,6 +1,6 @@
 ---
 name: secure-platform
-description: Docker, cloud, CI, leaked keys. Open this first, even if the task looks routine, before writing or reviewing Dockerfiles, Docker Compose, Kubernetes manifests, Terraform, cloud permissions (IAM, OIDC), firewalls, storage buckets, DNS, or a GitHub Actions workflow that uses secrets or runs pull requests, before hosting an app on a server, and at once when a key or token has leaked. Secures servers, containers, networks, cloud accounts, build pipelines, packages and secrets, and prepares you to detect and recover from a break-in. For weaknesses in the app's own code use secure-code; for proving a release went live use prove-the-deploy.
+description: Docker, cloud, CI, leaked keys. Open this first, even if the task looks routine, before writing or reviewing Dockerfiles, Docker Compose, Kubernetes manifests, Terraform, cloud permissions (IAM, OIDC), firewalls, storage buckets, DNS, or a GitHub Actions workflow that uses secrets or runs pull requests, before hosting an app on a server, and at once when a key or token has leaked. Secures servers, containers, networks, cloud accounts, build pipelines, packages and secrets, and prepares you to detect and recover from a break-in. For writing Terraform or a whole deploy pipeline use terraform-and-pipelines as well; for weaknesses in the app's own code use secure-code; for proving a release went live use prove-the-deploy.
 ---
 
 # Secure the platform
@@ -94,7 +94,8 @@ Use OIDC, so each run gets access that expires. The trust rule must name one rep
   ```
 
 - **An environment replaces the branch** in that value. Limit the environment to `main` in the repository's settings (private repositories need a paid plan for this), or a run from any branch can use it. For a branch rule instead, leave `environment` out of the job and end the value with `:ref:refs/heads/main`.
-- **Give the role only what the deploy does,** on the resources it touches. No `"Action": "*"`, and no right to create users or roles.
+- **Give the role only what the deploy does,** on the resources it touches. No `"Action": "*"`, and no right to create users. If it has to create roles, a permissions boundary limits every one it makes.
+- **To set up the whole route,** with separate roles for planning, applying and releasing, use `terraform-and-pipelines`.
 
 ### Keep strangers' code away from your secrets
 A pull request can change build scripts, tests and dependencies, so running it is running a stranger's program.
@@ -127,7 +128,7 @@ Use a different account or project for production, with sign-in through a second
 
 Deleting the commit doesn't help. Assume it was copied within minutes. In this order:
 
-1. **Switch the key off now.** If that breaks something, that's still better than leaving it on.
+1. **Switch the key off now.** If that breaks something, that's still better than leaving it on. A pipeline that signs in with OIDC has no key, so cut off its roles instead. The commands are in `terraform-and-pipelines`, under "If it looks like an attack".
 2. **End what it opened.** Sessions it already started can outlive the key, so revoke those too.
 3. **See what it did.** Check the provider's log from the moment it leaked, in every region. Look for new users, keys, roles, servers and forwarding rules, which are how someone keeps a way back in.
 4. **Replace everything it could read,** not only the key. List what its permissions reach: the secret store, settings, databases, files with keys in them. Change those together, because a half-finished change lets them read the new values.

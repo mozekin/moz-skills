@@ -1,6 +1,6 @@
 ---
 name: prove-the-deploy
-description: Deploys, CI/CD, rollbacks. Open this first, even if the task looks routine, before writing or changing a CI/CD pipeline, GitHub Actions deploy job, release script, Kubernetes rollout or rollback, and before deploying. Proves that migrations applied and the new version is really live, instead of trusting a green tick. Also use when a deploy passed but the change isn't live. For launching a public website use site-launch as well; for cloud permissions, containers and network rules use secure-platform.
+description: Deploys, CI/CD, rollbacks. Open this first, even if the task looks routine, before writing or changing a CI/CD pipeline, GitHub Actions deploy job, release script, Kubernetes rollout or rollback, and before deploying. Proves that migrations applied and the new version is really live, instead of trusting a green tick. Also use when a deploy passed but the change isn't live. For setting up the pipeline or its Terraform use terraform-and-pipelines as well; for launching a public website use site-launch as well; for cloud permissions, containers and network rules use secure-platform.
 ---
 
 # Prove the deploy
@@ -24,7 +24,7 @@ Keep the lockfile in version control and install only what it lists. Pin base im
 - Pass secrets through standard input, a file or a secret store, not on the command line, where logs and other processes can see them. A variable doesn't hide it: `psql "$DATABASE_URL"` puts the password on the command line. Let the app's own database client read the variable instead.
 - Stop before changing anything if a required value is missing or empty.
 - Limit each token to the one step that needs it.
-- Release only from the main branch, in a protected environment.
+- Release only from the main branch, in a protected environment. To set that up with reviews and separate roles, use `terraform-and-pipelines`.
 
 ### Know the way back
 Note the exact command, who can run it, and what happens to data written in the meantime. Go back by redeploying the previous build. Re-running an old pipeline can also re-run its migrations and settings.
@@ -95,4 +95,4 @@ Complete one real task from outside your network, once signed in and once signed
 
 ## Finish
 
-Report the commit now live, where you confirmed it, the user task you tried and the rollback command. If anything is unconfirmed, say so and don't call the release done. Deploy only when the person has asked you to. If the project's rules say not to run builds or checks, list the commands for the person to run instead.
+Report the commit now live, where you confirmed it, the user task you tried and the rollback command. If anything is unconfirmed, say so and don't call the release done. Deploy only when the person has asked you to. If a pipeline deploys this project, don't go round it, even in a hurry. Write the command, say what it changes, and let a person run it. If the project's rules say not to run builds or checks, list the commands for the person to run instead.

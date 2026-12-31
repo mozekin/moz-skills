@@ -60,6 +60,7 @@ To install without the plugin, copy the folders you want from `skills/` into `~/
 
 | Skill | Use it to |
 |---|---|
+| [terraform-and-pipelines](skills/terraform-and-pipelines/SKILL.md) | Write the Terraform and the pipeline, with a person approving every change to production |
 | [prove-the-deploy](skills/prove-the-deploy/SKILL.md) | Confirm a release is really live |
 | [see-production](skills/see-production/SKILL.md) | Explain what happened from logs, metrics and traces |
 | [find-the-cause](skills/find-the-cause/SKILL.md) | Track a bug to its source |
@@ -72,6 +73,7 @@ To install without the plugin, copy the folders you want from `skills/` into `~/
 - **New app:** `plan-the-build`, then `choose-the-architecture`.
 - **Existing app:** `app-review`. It picks the other skills it needs, and has a checklist each for [3-tier apps](skills/app-review/references/three-tier.md) and [microservices](skills/app-review/references/microservices.md).
 - **Security check:** `secure-code` for the app, `secure-platform` for what it runs on.
+- **Infrastructure or a deploy pipeline:** `terraform-and-pipelines`. Its files are for AWS and GitHub Actions, and it has a guide to [SOC 2 Type 1](skills/terraform-and-pipelines/references/soc2-type1.md). They've been tested offline but not yet in a real account.
 - **Splitting an app into services:** `choose-the-architecture`, `design-apis`, then `connect-services`.
 
 Your project's own instructions come first. If they say not to run tests or builds, most of the skills list the commands for you instead.
